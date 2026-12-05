@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — NovaTech Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container py-4" id="checkout-page-root">
+    <div class="mb-4">
+      <h1 class="h2 fw-bold mb-1">Secure Checkout</h1>
+      <p class="text-muted mb-0">Complete your shipping information and choose your payment method.</p>
+    </div>
+
+    <form id="checkout-form">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div id="checkout-error" class="alert alert-danger d-none"></div>
+
+          <!-- Customer Info -->
+          <div class="surface-panel p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="fa-regular fa-user me-2 text-primary"></i>Customer Information</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="chk-name" class="form-label small fw-semibold">Full Name *</label>
+                <input type="text" id="chk-name" class="form-control rounded-3" required placeholder="e.g. Ali" />
+              </div>
+              <div class="col-md-6">
+                <label for="chk-email" class="form-label small fw-semibold">Email Address *</label>
+                <input type="email" id="chk-email" class="form-control rounded-3" required placeholder="you@example.com" />
+              </div>
+              <div class="col-md-6">
+                <label for="chk-phone" class="form-label small fw-semibold">Phone Number *</label>
+                <input type="tel" id="chk-phone" class="form-control rounded-3" required placeholder="+1-555-0199" />
+              </div>
+              <div class="col-md-6">
+                <label for="chk-notes" class="form-label small fw-semibold">Delivery Notes (Optional)</label>
+                <input type="text" id="chk-notes" class="form-control rounded-3" placeholder="Leave at front desk, etc." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Shipping Address -->
+          <div class="surface-panel p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-location-dot me-2 text-primary"></i>Shipping Address</h5>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="chk-street" class="form-label small fw-semibold">Street Address *</label>
+                <input type="text" id="chk-street" class="form-control rounded-3" required placeholder="123 Innovation Way" />
+              </div>
+              <div class="col-md-5">
+                <label for="chk-city" class="form-label small fw-semibold">City *</label>
+                <input type="text" id="chk-city" class="form-control rounded-3" required placeholder="Austin" />
+              </div>
+              <div class="col-md-3">
+                <label for="chk-state" class="form-label small fw-semibold">State / Province</label>
+                <input type="text" id="chk-state" class="form-control rounded-3" placeholder="TX" />
+              </div>
+              <div class="col-md-4">
+                <label for="chk-zip" class="form-label small fw-semibold">Postal Code</label>
+                <input type="text" id="chk-zip" class="form-control rounded-3" placeholder="78701" />
+              </div>
+              <div class="col-md-6">
+                <label for="chk-country" class="form-label small fw-semibold">Country</label>
+                <input type="text" id="chk-country" class="form-control rounded-3" value="United States" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Selection -->
+          <div class="surface-panel p-4">
+            <h5 class="fw-bold mb-3"><i class="fa-regular fa-credit-card me-2 text-primary"></i>Payment Method</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="border rounded-4 p-3 d-block h-100 cursor-pointer">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="payment_method" value="cod" checked />
+                    <span class="form-check-label fw-bold">Cash on Delivery (COD)</span>
+                  </div>
+                  <p class="small text-muted mt-2 mb-0">
+                    Pay in cash upon delivery. Order remains <strong>pending</strong> and inventory is deducted when payment is confirmed.
+                  </p>
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="border rounded-4 p-3 d-block h-100 cursor-pointer">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="payment_method" value="test_card" />
+                    <span class="form-check-label fw-bold">Simulated Test Payment</span>
+                  </div>
+                  <p class="small text-muted mt-2 mb-0">
+                    Test gateway simulation (no real charge). Confirms payment immediately and deducts inventory.
+                  </p>
+                </label>
+              </div>
+            </div>
+
+            <div id="test-card-options" class="mt-3 p-3 bg-light rounded-3 border d-none">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small">Simulated Payment Gateway (Test Mode Only)</span>
+                <span class="badge bg-warning text-dark">NO REAL CHARGE</span>
+              </div>
+              <div class="d-flex flex-wrap gap-3 mb-2 small">
+                <label class="form-check">
+                  <input class="form-check-input" type="radio" name="payment_simulation" value="success" checked />
+                  <span class="form-check-label text-success fw-semibold">Simulate Approved Payment</span>
+                </label>
+                <label class="form-check">
+                  <input class="form-check-input" type="radio" name="payment_simulation" value="fail" />
+                  <span class="form-check-label text-danger fw-semibold">Simulate Declined Card</span>
+                </label>
+              </div>
+              <p class="small text-muted mb-0">
+                Gateway interface is modular and ready for future Stripe/PayPal integration.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+          <div class="surface-panel p-4 sticky-lg-top" style="top:86px;">
+            <div id="checkout-summary-box">
+              <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+            </div>
+            <div class="d-grid mt-3">
+              <button type="submit" id="place-order-btn" class="btn btn-primary btn-lg rounded-3 fw-bold">
+                <i class="fa-solid fa-lock me-2"></i>Place Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

@@ -1,5 +1,27 @@
+from copy import deepcopy
+from decimal import Decimal, InvalidOperation
+import math
 
 
+# -----------------------------
+# 1. CONSTANTS
+# -----------------------------
+
+DISCOUNT_15 = Decimal("0.15")
+DISCOUNT_10 = Decimal("0.10")
+DISCOUNT_5 = Decimal("0.05")
+
+FREE_SHIPPING_LIMIT = Decimal("500")
+SHIPPING_CHARGES = Decimal("20")
+
+LOW_STOCK_LIMIT = 5
+
+VALID_OPTIONS = {"include_shipping", "apply_discount"}
+
+
+# -----------------------------
+# 2. PRODUCTS
+# -----------------------------
 
 products = {
     "P001": {"name": "Laptop", "price": 1200, "category": "Electronics", "stock": 10},
@@ -7,6 +29,14 @@ products = {
     "P003": {"name": "Keyboard", "price": 75, "category": "Accessories", "stock": 20},
     "P004": {"name": "Monitor", "price": 300, "category": "Electronics", "stock": 15}
 }
+
+# Original inventory is saved so main() can be run again.
+initial_products = deepcopy(products)
+
+
+# -----------------------------
+# 3. ORDERS
+# -----------------------------
 
 orders = [
     {
@@ -38,107 +68,192 @@ orders = [
 ]
 
 
+# Tracks successfully processed paid order IDs.
+processed_order_ids = set()
 
-# 2. HELPER FUNCTION (*args)
+
+# -----------------------------
+# 4. MONEY HELPER
+# -----------------------------
+
+def to_decimal(value):
+    """Safely convert a valid number into Decimal."""
+
+    if isinstance(value, bool):
+        raise ValueError("Boolean is not a valid price")
+
+    if not isinstance(value, (int, float, Decimal)):
+        raise ValueError("Price must be numeric")
+
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Price must be finite")
+
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        raise ValueError("Invalid price")
+
+    if not result.is_finite():
+        raise ValueError("Price must be finite")
+
+    return result
+
+
+# -----------------------------
+# 5. HELPER FUNCTION (*args)
 # -----------------------------
 
 def calculate_total(*values):
-    """
-    Accepts multiple numbers and returns their sum.
-    Demonstrates *args.
-    """
-    total = 0
+    """Accepts multiple values and returns their sum."""
+
+    total = Decimal("0")
 
     for value in values:
-        total += value
+        total += to_decimal(value)
 
     return total
 
 
 # -----------------------------
-# 3. CALCULATE SUBTOTAL
+# 6. VALIDATE PRODUCT CATALOG
+# -----------------------------
+
+def validate_catalog(products):
+
+    if not isinstance(products, dict) or not products:
+        return False, "Product inventory is empty or invalid"
+
+    for product_id, product in products.items():
+
+        if not isinstance(product_id, str) or not product_id.strip():
+            return False, "Invalid product ID in inventory"
+
+        if not isinstance(product, dict):
+            return False, f"Invalid product data for {product_id}"
+
+        name = product.get("name")
+        category = product.get("category")
+        price = product.get("price")
+        stock = product.get("stock")
+
+        if not isinstance(name, str) or not name.strip():
+            return False, f"Invalid product name for {product_id}"
+
+        if not isinstance(category, str) or not category.strip():
+            return False, f"Invalid category for {product_id}"
+
+        try:
+            price = to_decimal(price)
+        except ValueError:
+            return False, f"Invalid price for {product_id}"
+
+        if price < 0:
+            return False, f"Negative price for {product_id}"
+
+        if isinstance(stock, bool) or not isinstance(stock, int):
+            return False, f"Stock must be an integer for {product_id}"
+
+        if stock < 0:
+            return False, f"Stock cannot be negative for {product_id}"
+
+    return True, "Product catalog is valid"
+
+
+# -----------------------------
+# 7. CALCULATE SUBTOTAL
 # -----------------------------
 
 def calculate_order_subtotal(order, products):
-    subtotal = 0
 
-    for item in order.get("items", []):
-        product_id = item.get("product_id")
-        quantity = item.get("quantity", 0)
+    subtotal = Decimal("0")
 
-        if product_id in products:
-            price = products[product_id]["price"]
-            subtotal += price * quantity
+    for item in order["items"]:
+
+        product_id = item["product_id"]
+        quantity = item["quantity"]
+
+        price = to_decimal(products[product_id]["price"])
+
+        subtotal += price * quantity
 
     return subtotal
 
 
 # -----------------------------
-# 4. CALCULATE DISCOUNT
+# 8. CALCULATE DISCOUNT
 # -----------------------------
 
 def calculate_discount(subtotal):
+
+    subtotal = to_decimal(subtotal)
+
     if subtotal >= 1000:
-        return subtotal * 0.15
+        return subtotal * DISCOUNT_15
 
     elif subtotal >= 500:
-        return subtotal * 0.10
+        return subtotal * DISCOUNT_10
 
     elif subtotal >= 200:
-        return subtotal * 0.05
+        return subtotal * DISCOUNT_5
 
-    else:
-        return 0
+    return Decimal("0")
 
 
 # -----------------------------
-# 5. CALCULATE SHIPPING
+# 9. CALCULATE SHIPPING
 # -----------------------------
 
 def calculate_shipping(subtotal):
-    if subtotal >= 500:
-        return 0
 
-    else:
-        return 20
+    subtotal = to_decimal(subtotal)
+
+    if subtotal >= FREE_SHIPPING_LIMIT:
+        return Decimal("0")
+
+    return SHIPPING_CHARGES
 
 
 # -----------------------------
-# 6. VALIDATE ORDER
+# 10. VALIDATE ORDER
 # -----------------------------
 
 def validate_order(order, products):
 
-    # Products dictionary empty check
-    if not products:
-        return False, "Product inventory is empty"
+    # Validate product catalog first
+    catalog_valid, catalog_message = validate_catalog(products)
+
+    if not catalog_valid:
+        return False, catalog_message
 
     # Order must be a dictionary
     if not isinstance(order, dict):
         return False, "Invalid order format"
 
     # Customer validation
-    if not order.get("customer"):
-        return False, "Customer name is missing"
+    customer = order.get("customer")
+
+    if not isinstance(customer, str) or not customer.strip():
+        return False, "Customer name is missing or invalid"
 
     # Order ID validation
-    if not order.get("order_id"):
-        return False, "Order ID is missing"
+    order_id = order.get("order_id")
+
+    if not isinstance(order_id, str) or not order_id.strip():
+        return False, "Order ID is missing or invalid"
 
     # Payment status validation
     payment_status = order.get("payment_status")
 
-    if payment_status not in ["paid", "pending"]:
+    if payment_status not in ("paid", "pending"):
         return False, "Invalid payment status"
 
     # Items validation
     items = order.get("items")
 
-    if not isinstance(items, list) or len(items) == 0:
+    if not isinstance(items, list) or not items:
         return False, "Order has no items"
 
-    # Track quantities for duplicate products
-    # Example: same product ordered twice
+    # Track repeated product quantities
     requested_stock = {}
 
     for item in items:
@@ -149,24 +264,25 @@ def validate_order(order, products):
         product_id = item.get("product_id")
         quantity = item.get("quantity")
 
-        # Product ID validation
+        # Product ID must be a string
+        if not isinstance(product_id, str):
+            return False, "Product ID must be a string"
+
         if product_id not in products:
             return False, f"Unknown product ID: {product_id}"
 
-        # Quantity must be an integer, not bool
+        # Quantity must be a positive integer, not bool
         if isinstance(quantity, bool) or not isinstance(quantity, int):
             return False, "Quantity must be an integer"
 
-        # Zero and negative quantities
         if quantity <= 0:
             return False, "Quantity must be greater than zero"
 
-        # Accumulate repeated product quantities
         requested_stock[product_id] = (
             requested_stock.get(product_id, 0) + quantity
         )
 
-    # Check inventory after accumulating all quantities
+    # Check stock after combining repeated products
     for product_id, quantity in requested_stock.items():
 
         available_stock = products[product_id]["stock"]
@@ -181,32 +297,95 @@ def validate_order(order, products):
 
 
 # -----------------------------
-# 7. PROCESS SINGLE ORDER
-# **kwargs OPTIONS
+# 11. VALIDATE OPTIONS (**kwargs)
+# -----------------------------
+
+def validate_options(options):
+
+    # Reject unknown options
+    unknown_options = set(options) - VALID_OPTIONS
+
+    if unknown_options:
+        return False, (
+            "Unknown option(s): " + ", ".join(sorted(unknown_options))
+        )
+
+    # Options must be actual booleans
+    for option_name, option_value in options.items():
+
+        if not isinstance(option_value, bool):
+            return False, f"{option_name} must be True or False"
+
+    return True, "Options are valid"
+
+
+# -----------------------------
+# 12. REJECTED ORDER RESULT
+# -----------------------------
+
+def rejected_order_result(order, reason):
+
+    order_id = "Unknown"
+    customer = "Unknown"
+
+    if isinstance(order, dict):
+
+        possible_id = order.get("order_id")
+        possible_customer = order.get("customer")
+
+        if isinstance(possible_id, str):
+            order_id = possible_id
+
+        if isinstance(possible_customer, str):
+            customer = possible_customer
+
+    return {
+        "order_id": order_id,
+        "customer": customer,
+        "status": "rejected",
+        "reason": reason,
+        "subtotal": Decimal("0"),
+        "discount": Decimal("0"),
+        "shipping": Decimal("0"),
+        "total": Decimal("0"),
+        "items": []
+    }
+
+
+# -----------------------------
+# 13. PROCESS SINGLE ORDER
 # -----------------------------
 
 def process_order(order, products, **options):
 
-    # Default configurable options
+    # Validate options
+    options_valid, options_message = validate_options(options)
+
+    if not options_valid:
+        return rejected_order_result(order, options_message)
+
     include_shipping = options.get("include_shipping", True)
     apply_discount = options.get("apply_discount", True)
+
+    # Check duplicate paid order ID before processing again
+    if isinstance(order, dict):
+
+        order_id = order.get("order_id")
+
+        if (
+            isinstance(order_id, str)
+            and order_id in processed_order_ids
+        ):
+            return rejected_order_result(
+                order,
+                f"Duplicate order ID: {order_id}"
+            )
 
     # Validate order
     is_valid, message = validate_order(order, products)
 
-    # Invalid orders
     if not is_valid:
-        return {
-            "order_id": order.get("order_id", "Unknown"),
-            "customer": order.get("customer", "Unknown"),
-            "status": "rejected",
-            "reason": message,
-            "subtotal": 0,
-            "discount": 0,
-            "shipping": 0,
-            "total": 0,
-            "items": []
-        }
+        return rejected_order_result(order, message)
 
     # Calculate subtotal
     subtotal = calculate_order_subtotal(order, products)
@@ -215,13 +394,13 @@ def process_order(order, products, **options):
     if apply_discount:
         discount = calculate_discount(subtotal)
     else:
-        discount = 0
+        discount = Decimal("0")
 
     # Calculate shipping
     if include_shipping:
         shipping = calculate_shipping(subtotal)
     else:
-        shipping = 0
+        shipping = Decimal("0")
 
     # Calculate final total
     total = calculate_total(subtotal, -discount, shipping)
@@ -231,12 +410,16 @@ def process_order(order, products, **options):
     # Paid order
     if payment_status == "paid":
 
-        # Update stock ONLY after successful validation
+        # Deduct stock only after all validation succeeds
         for item in order["items"]:
+
             product_id = item["product_id"]
             quantity = item["quantity"]
 
             products[product_id]["stock"] -= quantity
+
+        # Remember successfully processed paid order
+        processed_order_ids.add(order["order_id"])
 
         status = "paid"
 
@@ -244,7 +427,9 @@ def process_order(order, products, **options):
     else:
         status = "pending"
 
-    # Return processed order details
+    # Copy items so the result does not share mutable dictionaries
+    copied_items = deepcopy(order["items"])
+
     return {
         "order_id": order["order_id"],
         "customer": order["customer"],
@@ -254,17 +439,20 @@ def process_order(order, products, **options):
         "discount": discount,
         "shipping": shipping,
         "total": total,
-        "items": order["items"]
+        "items": copied_items
     }
 
 
 # -----------------------------
-# 8. PROCESS ALL ORDERS
+# 14. PROCESS ALL ORDERS
 # -----------------------------
 
 def process_all_orders(orders, products, **options):
 
     processed_orders = []
+
+    if not isinstance(orders, (list, tuple)):
+        orders = [orders]
 
     for order in orders:
 
@@ -276,7 +464,7 @@ def process_all_orders(orders, products, **options):
 
 
 # -----------------------------
-# 9. CUSTOMER REPORT
+# 15. CUSTOMER REPORT
 # -----------------------------
 
 def generate_customer_report(processed_orders):
@@ -285,17 +473,15 @@ def generate_customer_report(processed_orders):
 
     for order in processed_orders:
 
-        # Only paid orders contribute to customer sales
         if order["status"] == "paid":
 
             customer = order["customer"]
             total = order["total"]
 
             customer_sales[customer] = (
-                customer_sales.get(customer, 0) + total
+                customer_sales.get(customer, Decimal("0")) + total
             )
 
-    # Sort customers by sales using lambda
     sorted_customers = sorted(
         customer_sales.items(),
         key=lambda item: item[1],
@@ -306,7 +492,7 @@ def generate_customer_report(processed_orders):
 
 
 # -----------------------------
-# 10. PRODUCT REPORT
+# 16. PRODUCT REPORT
 # -----------------------------
 
 def generate_product_report(processed_orders, products):
@@ -315,7 +501,6 @@ def generate_product_report(processed_orders, products):
 
     for order in processed_orders:
 
-        # Only paid orders count toward product sales
         if order["status"] == "paid":
 
             for item in order["items"]:
@@ -327,7 +512,7 @@ def generate_product_report(processed_orders, products):
                     product_sales.get(product_id, 0) + quantity
                 )
 
-    # Top selling products (handles ties)
+    # Top-selling products (handles ties)
     if product_sales:
 
         max_quantity = max(product_sales.values())
@@ -341,31 +526,37 @@ def generate_product_report(processed_orders, products):
     else:
         top_product_ids = []
 
-    # Low stock products (stock <= 5)
+    # Low stock products
     low_stock_products = [
         product["name"]
         for product in products.values()
-        if product["stock"] <= 5
+        if product["stock"] <= LOW_STOCK_LIMIT
     ]
 
-    # Unique categories using set
+    # Unique categories
     categories = {
         product["category"]
         for product in products.values()
     }
 
-    # Sort products by units sold using lambda
+    # Sort products by units sold
     sorted_products = sorted(
         product_sales.items(),
         key=lambda item: item[1],
         reverse=True
     )
 
-    return product_sales, top_product_ids, low_stock_products, categories, sorted_products
+    return (
+        product_sales,
+        top_product_ids,
+        low_stock_products,
+        categories,
+        sorted_products
+    )
 
 
 # -----------------------------
-# 11. COMPLETE SALES REPORT
+# 17. COMPLETE SALES REPORT
 # -----------------------------
 
 def generate_sales_report(processed_orders, products):
@@ -387,17 +578,20 @@ def generate_sales_report(processed_orders, products):
         if order["status"] == "rejected"
     ]
 
-    # Only paid orders count toward revenue
+    # Only paid orders contribute to revenue
     total_revenue = sum(
-        order["total"] for order in paid_orders
+        (order["total"] for order in paid_orders),
+        Decimal("0")
     )
 
     total_discount = sum(
-        order["discount"] for order in paid_orders
+        (order["discount"] for order in paid_orders),
+        Decimal("0")
     )
 
     total_shipping = sum(
-        order["shipping"] for order in paid_orders
+        (order["shipping"] for order in paid_orders),
+        Decimal("0")
     )
 
     # Customer report
@@ -420,13 +614,16 @@ def generate_sales_report(processed_orders, products):
     else:
         top_customer = "None"
 
-    # Top-selling product names (handles ties)
+    # Top-selling product names
     if top_product_ids:
+
         top_products = [
             products[product_id]["name"]
             for product_id in top_product_ids
         ]
+
         top_product = ", ".join(top_products)
+
     else:
         top_product = "None"
 
@@ -453,7 +650,7 @@ def generate_sales_report(processed_orders, products):
     else:
         print("- None")
 
-    # Extra customer details
+    # Customer details
     print("\nCustomer Sales:")
 
     if customer_sales:
@@ -462,17 +659,20 @@ def generate_sales_report(processed_orders, products):
     else:
         print("- None")
 
-    # Extra product details
+    # Product details
     print("\nProduct Sales:")
 
     if sorted_products:
         for product_id, quantity in sorted_products:
+
             product_name = products[product_id]["name"]
+
             print(f"- {product_name}: {quantity} units")
+
     else:
         print("- None")
 
-    # Unique categories
+    # Categories
     print("\nProduct Categories:")
 
     if categories:
@@ -485,10 +685,16 @@ def generate_sales_report(processed_orders, products):
 
 
 # -----------------------------
-# 12. MAIN PROGRAM
+# 18. MAIN PROGRAM
 # -----------------------------
 
 def main():
+
+    global products
+
+    # Reset inventory and duplicate tracking
+    products = deepcopy(initial_products)
+    processed_order_ids.clear()
 
     print("E-Commerce Order Processing System")
     print("--------------------------------")
@@ -511,9 +717,11 @@ def main():
         print(f"Status: {order['status']}")
 
         if order["status"] == "rejected":
+
             print(f"Reason: {order['reason']}")
 
         else:
+
             print(f"Subtotal: ${order['subtotal']:.2f}")
             print(f"Discount: ${order['discount']:.2f}")
             print(f"Shipping: ${order['shipping']:.2f}")
@@ -526,12 +734,16 @@ def main():
     print("REMAINING INVENTORY")
 
     for product_id, product in products.items():
+
         print(
             f"{product_id} - {product['name']} "
             f"| Stock: {product['stock']}"
         )
 
 
-# Run program
+# -----------------------------
+# RUN PROGRAM
+# -----------------------------
+
 if __name__ == "__main__":
     main()

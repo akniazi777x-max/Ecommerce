@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f3f6"/></radialGradient>
+    <linearGradient id="cyl" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="38%" stop-color="#ffffff"/><stop offset="75%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <ellipse cx="300" cy="485" rx="135" ry="22" fill="#0f172a" opacity="0.14"/>
+  <!-- Cylindrical mesh hub -->
+  <path d="M195 160 L195 450 A105 26 0 0 0 405 450 L405 160 Z" fill="url(#cyl)" stroke="#cbd5e1" stroke-width="2"/>
+  <ellipse cx="300" cy="160" rx="105" ry="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- Signal ring -->
+  <ellipse cx="300" cy="160" rx="68" ry="16" fill="none" stroke="#0ea5e9" stroke-width="3.5" opacity="0.7"/>
+  <!-- Status indicator dot -->
+  <circle cx="300" cy="420" r="5" fill="#10b981"/>
+</svg>

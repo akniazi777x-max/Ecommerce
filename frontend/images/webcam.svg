@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f3f6"/></radialGradient>
+    <linearGradient id="body" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <radialGradient id="lens" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/><stop offset="45%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#020617"/></radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <ellipse cx="300" cy="485" rx="140" ry="20" fill="#0f172a" opacity="0.14"/>
+  <!-- Aluminum stand -->
+  <path d="M235 455 L365 455 L345 430 L255 430 Z" fill="#94a3b8"/>
+  <rect x="282" y="340" width="36" height="95" rx="8" fill="#64748b"/>
+  <!-- Webcam body -->
+  <rect x="130" y="185" width="340" height="165" rx="44" fill="url(#body)" stroke="#475569" stroke-width="4"/>
+  <!-- Dual mic grilles -->
+  <circle cx="178" cy="268" r="5" fill="#94a3b8" opacity="0.7"/>
+  <circle cx="196" cy="268" r="5" fill="#94a3b8" opacity="0.7"/>
+  <circle cx="404" cy="268" r="5" fill="#94a3b8" opacity="0.7"/>
+  <circle cx="422" cy="268" r="5" fill="#94a3b8" opacity="0.7"/>
+  <!-- Outer lens ring -->
+  <circle cx="300" cy="268" r="64" fill="#1e293b" stroke="#cbd5e1" stroke-width="5"/>
+  <circle cx="300" cy="268" r="48" fill="url(#lens)"/>
+  <circle cx="284" cy="252" r="12" fill="#ffffff" opacity="0.35"/>
+  <circle cx="300" cy="212" r="4" fill="#22c55e"/>
+</svg>

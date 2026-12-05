@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f3f6"/></radialGradient>
+    <linearGradient id="drive" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="trim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <ellipse cx="300" cy="485" rx="120" ry="18" fill="#0f172a" opacity="0.16"/>
+  <g transform="rotate(-12 300 300)">
+    <rect x="190" y="125" width="220" height="350" rx="34" fill="url(#drive)" stroke="url(#trim)" stroke-width="6"/>
+    <!-- Rugged ribbed texture -->
+    <rect x="215" y="155" width="170" height="230" rx="18" fill="#0f172a" opacity="0.5"/>
+    <line x1="235" y1="190" x2="365" y2="190" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+    <line x1="235" y1="215" x2="365" y2="215" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+    <line x1="235" y1="240" x2="365" y2="240" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+    <!-- Status LED & corner carabiner cutout -->
+    <circle cx="300" cy="422" r="6" fill="#38bdf8"/>
+    <circle cx="356" cy="166" r="14" fill="#f1f3f6" stroke="#94a3b8" stroke-width="3"/>
+  </g>
+</svg>

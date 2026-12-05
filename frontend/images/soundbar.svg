@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f3f6"/></radialGradient>
+    <linearGradient id="bar" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#d97706"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <ellipse cx="300" cy="395" rx="225" ry="22" fill="#0f172a" opacity="0.16"/>
+  <!-- Soundbar feet -->
+  <rect x="120" y="368" width="44" height="16" rx="6" fill="#475569"/>
+  <rect x="436" y="368" width="44" height="16" rx="6" fill="#475569"/>
+  <!-- Main bar -->
+  <rect x="65" y="255" width="470" height="118" rx="26" fill="url(#bar)" stroke="#475569" stroke-width="3"/>
+  <!-- Acoustic grille texture -->
+  <rect x="85" y="275" width="430" height="78" rx="18" fill="#0f172a" opacity="0.65"/>
+  <!-- Speaker drivers subtle rings -->
+  <circle cx="150" cy="314" r="28" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <circle cx="245" cy="314" r="22" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <circle cx="355" cy="314" r="22" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <circle cx="450" cy="314" r="28" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <!-- Gold accent strip & LED -->
+  <rect x="210" y="255" width="180" height="5" rx="2" fill="url(#gold)"/>
+  <circle cx="300" cy="314" r="4" fill="#38bdf8"/>
+</svg>
